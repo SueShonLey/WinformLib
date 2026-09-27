@@ -132,6 +132,7 @@ If you have any questions or suggestions, please contact: sueshonley@qq.com
 ### ObjExtentions
 - **ToControl**: 尝试将object sender转化为控件
 - **SetDoubleBuffered**: 给任意WinForm控件开启双缓冲
+- **WhereIfControls**: WhereIf控件版，支持文本框、下拉框、数字框三种快捷过滤写法
 
 ### DateTimePickerExtentions
 - **SetCommon**: 渲染日期/时间/日期和时间效果
