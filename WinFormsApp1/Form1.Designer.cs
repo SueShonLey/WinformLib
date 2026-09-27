@@ -30,17 +30,17 @@
         {
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(Form1));
             button1 = new Button();
-            label5 = new Label();
-            button2 = new Button();
-            numericUpDown1 = new NumericUpDown();
             dataGridView1 = new DataGridView();
-            ((System.ComponentModel.ISupportInitialize)numericUpDown1).BeginInit();
+            textBox1 = new TextBox();
+            comboBox1 = new ComboBox();
+            numericUpDown1 = new NumericUpDown();
             ((System.ComponentModel.ISupportInitialize)dataGridView1).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)numericUpDown1).BeginInit();
             SuspendLayout();
             // 
             // button1
             // 
-            button1.Location = new Point(363, 518);
+            button1.Location = new Point(720, 29);
             button1.Name = "button1";
             button1.Size = new Size(94, 29);
             button1.TabIndex = 1;
@@ -48,43 +48,38 @@
             button1.UseVisualStyleBackColor = true;
             button1.Click += button1_Click;
             // 
-            // label5
-            // 
-            label5.AutoSize = true;
-            label5.BackColor = Color.Transparent;
-            label5.Location = new Point(12, 387);
-            label5.Name = "label5";
-            label5.Size = new Size(55, 15);
-            label5.TabIndex = 2;
-            label5.Text = "label5";
-            // 
-            // button2
-            // 
-            button2.Location = new Point(557, 519);
-            button2.Name = "button2";
-            button2.Size = new Size(94, 29);
-            button2.TabIndex = 3;
-            button2.Text = "button2";
-            button2.UseVisualStyleBackColor = true;
-            button2.Click += button2_Click;
-            // 
-            // numericUpDown1
-            // 
-            numericUpDown1.Location = new Point(186, 522);
-            numericUpDown1.Name = "numericUpDown1";
-            numericUpDown1.Size = new Size(150, 25);
-            numericUpDown1.TabIndex = 4;
-            numericUpDown1.Value = new decimal(new int[] { 1, 0, 0, 0 });
-            // 
             // dataGridView1
             // 
             dataGridView1.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dataGridView1.Location = new Point(227, 227);
+            dataGridView1.Location = new Point(23, 205);
             dataGridView1.Name = "dataGridView1";
             dataGridView1.RowHeadersWidth = 51;
             dataGridView1.RowTemplate.Height = 29;
-            dataGridView1.Size = new Size(642, 285);
+            dataGridView1.Size = new Size(957, 510);
             dataGridView1.TabIndex = 5;
+            // 
+            // textBox1
+            // 
+            textBox1.Location = new Point(41, 33);
+            textBox1.Name = "textBox1";
+            textBox1.Size = new Size(260, 25);
+            textBox1.TabIndex = 6;
+            // 
+            // comboBox1
+            // 
+            comboBox1.FormattingEnabled = true;
+            comboBox1.Items.AddRange(new object[] { "全部", "类型A", "类型B" });
+            comboBox1.Location = new Point(322, 33);
+            comboBox1.Name = "comboBox1";
+            comboBox1.Size = new Size(256, 23);
+            comboBox1.TabIndex = 7;
+            // 
+            // numericUpDown1
+            // 
+            numericUpDown1.Location = new Point(612, 33);
+            numericUpDown1.Name = "numericUpDown1";
+            numericUpDown1.Size = new Size(71, 25);
+            numericUpDown1.TabIndex = 8;
             // 
             // Form1
             // 
@@ -94,10 +89,10 @@
             BackgroundImage = Properties.Resources.blue;
             BackgroundImageLayout = ImageLayout.Stretch;
             ClientSize = new Size(1003, 727);
-            Controls.Add(dataGridView1);
             Controls.Add(numericUpDown1);
-            Controls.Add(button2);
-            Controls.Add(label5);
+            Controls.Add(comboBox1);
+            Controls.Add(textBox1);
+            Controls.Add(dataGridView1);
             Controls.Add(button1);
             DoubleBuffered = true;
             Font = new Font("宋体", 9F, FontStyle.Regular, GraphicsUnit.Point);
@@ -106,8 +101,8 @@
             Name = "Form1";
             Text = "Form100";
             Load += Form1_Load;
-            ((System.ComponentModel.ISupportInitialize)numericUpDown1).EndInit();
             ((System.ComponentModel.ISupportInitialize)dataGridView1).EndInit();
+            ((System.ComponentModel.ISupportInitialize)numericUpDown1).EndInit();
             ResumeLayout(false);
             PerformLayout();
         }
@@ -116,9 +111,9 @@
 
         private RichTextBox richTextBox1;
         private Button button1;
-        private Label label5;
-        private Button button2;
-        private NumericUpDown numericUpDown1;
         private DataGridView dataGridView1;
+        private TextBox textBox1;
+        private ComboBox comboBox1;
+        private NumericUpDown numericUpDown1;
     }
 }
