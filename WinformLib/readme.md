@@ -154,6 +154,22 @@ If you have any questions or suggestions, please contact: sueshonley@qq.com
 - **SetTransMenuSelect**:跳转透明Tab的指定界面
 - **GetTransMenuSelect**:获取当前选择的透明Tab的界面
 
+### DictTempDataExtensions（临时字典）
+- **Get**: 根据Key获取缓存值，不存在返回null
+- **Get<T>**: 泛型读取缓存，支持实体序列化解析
+- **Set**: 设置缓存，支持控制是否覆盖已有键
+- **Remove**: 删除指定Key缓存
+- **ContainsKey**: 判断Key是否存在缓存
+- **Clear**: 清空全部临时内存缓存
+
+### DictPersistentDataExtensions（持久化字典）
+- **Get**: 获取缓存，可选读取内存镜像或者实时读取磁盘文件
+- **Get<T>**: 泛型读取缓存，支持实体序列化解析
+- **Set**: 设置缓存，同步更新内存与本地txt持久化文件，支持覆盖控制
+- **Remove**: 删除Key，同时移除内存与文件内数据
+- **ContainsKey**: 判断Key是否存在，支持读缓存/读磁盘两种模式
+- **Clear**: 清空内存与文件全部数据
+
 
 ##### 感谢您的使用与支持！如有任何建议，请随时联系我。
 ##### Thank you for your use and support! If you have any suggestions, please feel free to contact me.
