@@ -35,46 +35,9 @@ namespace WinFormsApp1
 
         private void button1_Click(object sender, EventArgs e)
         {
-            this.SetCustomizeForms(new CustomizeFormInput
+            button1.ClickAutoEnable(() =>
             {
-                inputs = new List<CustomizeValueInput>
-                {
-                    new CustomizeValueInput
-                    {
-                        //Height = 150,
-                        Label = "1111",
-                        PlaceholderText ="请输入1111的内容",
-                        Enable = false
-                    },
-                    new CustomizeValueInput
-                    {
-                        Label = "222",
-                        FormControlType = FormControlType.NumberBox
-                    },
-                    new CustomizeValueInput
-                    {
-                        Label = "333",
-                        FormControlType = FormControlType.DropDown,
-                    },
-                                        new CustomizeValueInput
-                    {
-                        Height = 300,
-                        Label = "11115",
-                    },
-                    new CustomizeValueInput
-                    {
-                        Label = "444",
-                       // Height = 130,
-                        FormControlType = FormControlType.RadioButton,
-                        Value=new List<string>{"111","222","333","444","555","666","777","888"}
-                    },
-                    new CustomizeValueInput
-                    {
-                        Label = "555",
-                        FormControlType = FormControlType.CheckBox,
-                        Value=new List<string>{"111","222","333","444","555","666","777","888"}
-                    },
-                }
+                Thread.Sleep(3000);
             });
         }
 
