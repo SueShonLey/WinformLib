@@ -31,13 +31,13 @@
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(Form1));
             button1 = new Button();
             textBox1 = new TextBox();
-            comboBox1 = new ComboBox();
             numericUpDown1 = new NumericUpDown();
             dataGridView1 = new DataGridView();
             textBox2 = new TextBox();
             label1 = new Label();
             button2 = new Button();
             textBox3 = new TextBox();
+            comboBox1 = new ComboBox();
             ((System.ComponentModel.ISupportInitialize)numericUpDown1).BeginInit();
             ((System.ComponentModel.ISupportInitialize)dataGridView1).BeginInit();
             SuspendLayout();
@@ -58,15 +58,6 @@
             textBox1.Name = "textBox1";
             textBox1.Size = new Size(260, 25);
             textBox1.TabIndex = 6;
-            // 
-            // comboBox1
-            // 
-            comboBox1.FormattingEnabled = true;
-            comboBox1.Items.AddRange(new object[] { "全部", "类型A", "类型B" });
-            comboBox1.Location = new Point(322, 33);
-            comboBox1.Name = "comboBox1";
-            comboBox1.Size = new Size(256, 23);
-            comboBox1.TabIndex = 7;
             // 
             // numericUpDown1
             // 
@@ -118,6 +109,14 @@
             textBox3.Size = new Size(168, 25);
             textBox3.TabIndex = 12;
             // 
+            // comboBox1
+            // 
+            comboBox1.FormattingEnabled = true;
+            comboBox1.Location = new Point(315, 31);
+            comboBox1.Name = "comboBox1";
+            comboBox1.Size = new Size(275, 23);
+            comboBox1.TabIndex = 13;
+            // 
             // Form1
             // 
             AutoScaleDimensions = new SizeF(8F, 15F);
@@ -126,12 +125,12 @@
             BackgroundImage = Properties.Resources.blue;
             BackgroundImageLayout = ImageLayout.Stretch;
             ClientSize = new Size(1003, 727);
+            Controls.Add(comboBox1);
             Controls.Add(textBox3);
             Controls.Add(button2);
             Controls.Add(label1);
             Controls.Add(textBox2);
             Controls.Add(numericUpDown1);
-            Controls.Add(comboBox1);
             Controls.Add(textBox1);
             Controls.Add(dataGridView1);
             Controls.Add(button1);
@@ -153,12 +152,12 @@
         private RichTextBox richTextBox1;
         private Button button1;
         private TextBox textBox1;
-        private ComboBox comboBox1;
         private NumericUpDown numericUpDown1;
         private DataGridView dataGridView1;
         private TextBox textBox2;
         private Label label1;
         private Button button2;
         private TextBox textBox3;
+        private ComboBox comboBox1;
     }
 }

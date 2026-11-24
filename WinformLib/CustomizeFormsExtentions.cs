@@ -64,7 +64,7 @@ namespace WinformLib
             /// </summary>
             public string Label { get; set; } = string.Empty;
             /// <summary>
-            /// 控件的值
+            /// 单选和多选控件的值
             /// </summary>
             public List<string> Value { get; set; } = new List<string>();
             /// <summary>
@@ -76,6 +76,14 @@ namespace WinformLib
             /// 是否启用
             /// </summary>
             public bool Enable { get; set; } = true;
+            /// <summary>
+            /// 文本控件高度
+            /// </summary>
+            public int Height { get; set; } = -1;
+            /// <summary>
+            /// 文本控件输入提示语
+            /// </summary>
+            public string PlaceholderText { get; set; } 
         }
 
         /// <summary>
@@ -155,7 +163,7 @@ namespace WinformLib
                     BackColor = Color.Transparent
                 };
                 inputForm.Controls.Add(label);
-
+                var controlHeight = input.Height > 0 ? input.Height : defualtHeight;
                 switch (input.FormControlType)
                 {
                     case FormControlType.InputBox:
@@ -163,8 +171,10 @@ namespace WinformLib
                         {
                             Location = new System.Drawing.Point(FormPadding + LabelAndValuePadding, currentY),
                             Width = defualtControlWidth,
-                            Height = defualtHeight,
-                            Enabled = input.Enable
+                            Height = controlHeight,
+                            Enabled = input.Enable,
+                            Multiline= true,
+                            PlaceholderText = input.PlaceholderText,
                         };
                         inputForm.Controls.Add(textBox);
                         textBoxes[input.Label] = textBox;
@@ -178,8 +188,8 @@ namespace WinformLib
                         {
                             Location = new System.Drawing.Point(FormPadding + LabelAndValuePadding, currentY),
                             Width = defualtControlWidth,
-                            Height = defualtHeight,
-                            Enabled = input.Enable
+                            Height = controlHeight,
+                            Enabled = input.Enable,
                         };
                         inputForm.Controls.Add(number);
                         NumberBoxes[input.Label] = number;
@@ -194,9 +204,9 @@ namespace WinformLib
                         {
                             Location = new System.Drawing.Point(FormPadding + LabelAndValuePadding, currentY),
                             Width = defualtControlWidth,
-                            Height = defualtHeight,
+                            Height = controlHeight,
                             DropDownStyle = ComboBoxStyle.DropDownList,
-                            Enabled = input.Enable
+                            Enabled = input.Enable,
                         };
                         comboBox.Items.AddRange(input.Value.ToArray());
                         inputForm.Controls.Add(comboBox);
@@ -221,7 +231,7 @@ namespace WinformLib
                         Panel radioPanel = new Panel
                         {
                             Location = new System.Drawing.Point(FormPadding + LabelAndValuePadding, currentY),
-                            Height = defualtHeight,
+                            Height = controlHeight,
                             Width = 0 ,// 宽度动态计算
                         };
                         radioButtonGroups[input.Label] = new List<RadioButton>();
@@ -230,9 +240,9 @@ namespace WinformLib
                             RadioButton radioButton = new RadioButton
                             {
                                 Text = value,
-                                Location = new System.Drawing.Point(radioButtonX, 0), // Panel内X轴从0开始
+                               Location = new System.Drawing.Point(radioButtonX, 0), // Panel内X轴从0开始
                                 AutoSize = true,
-                                Height = defualtHeight,
+                                Height = controlHeight,
                                 Enabled = input.Enable,
                             };
                             radioButtonGroups[input.Label].Add(radioButton);
@@ -260,7 +270,7 @@ namespace WinformLib
                         Panel checkPanel = new Panel
                         {
                             Location = new System.Drawing.Point(FormPadding + LabelAndValuePadding, currentY),
-                            Height = defualtHeight,
+                            Height = controlHeight,
                             Width = 0
                         };
                         checkBoxGroups[input.Label] = new List<CheckBox>();
@@ -271,7 +281,7 @@ namespace WinformLib
                                 Text = value,
                                 Location = new System.Drawing.Point(checkButtonX, 0), // Panel内X轴从0开始
                                 AutoSize = true,
-                                Height = defualtHeight,
+                                Height = controlHeight,
                                 Enabled = input.Enable
                             };
                             checkBoxGroups[input.Label].Add(checkBox);
@@ -292,7 +302,7 @@ namespace WinformLib
                         break;
                 }
                 // 保底最小值，防止控件垂直重叠
-                currentY += Math.Max(input.VertiPadding, defualtHeight + 5);
+                currentY += Math.Max(input.VertiPadding, controlHeight + 5);
             }
 
             // 重新计算窗体宽度，确保所有控件都能完整显示
