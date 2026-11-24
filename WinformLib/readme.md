@@ -170,6 +170,9 @@ If you have any questions or suggestions, please contact: sueshonley@qq.com
 - **ContainsKey**: 判断Key是否存在，支持读缓存/读磁盘两种模式
 - **Clear**: 清空内存与文件全部数据
 
+### ButtonExtentions
+- **ClickAutoEnable**: 按钮点击自动置灰：完成任务后恢复可用
+
 
 ##### 感谢您的使用与支持！如有任何建议，请随时联系我。
 ##### Thank you for your use and support! If you have any suggestions, please feel free to contact me.

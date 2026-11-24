@@ -10,7 +10,7 @@ namespace WinformLib
     {
 
         /// <summary>
-        /// 按钮点击自动置灰：完成任务后恢复（传入委托）
+        /// 按钮点击自动置灰：完成任务后恢复可用（传入委托）
         /// </summary>
         public static void ClickAutoEnable(this Button btn,Action funcs)
         {
