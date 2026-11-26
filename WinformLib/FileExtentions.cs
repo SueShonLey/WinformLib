@@ -34,16 +34,16 @@ namespace WinformLib
         /// 弹出文件选择框（单选）
         /// </summary>
         /// <returns></returns>
-        public static FileInfoEntity PopUpFile(string limit="")//例如"PDF Files (*.pdf)|*.pdf"
+        public static FileInfoEntity PopUpFile(string limit = "")//例如"PDF Files (*.pdf)|*.pdf"
         {
-            return PopUpMutiFile(limit,false).FirstOrDefault() ?? new FileInfoEntity();
+            return PopUpMutiFile(limit, false).FirstOrDefault() ?? new FileInfoEntity();
         }
 
         /// <summary>
         /// 弹出文件选择框（多选）
         /// </summary>
         /// <returns></returns>
-        public static List<FileInfoEntity> PopUpMutiFile(string limit="",bool isMultiSelect = true)
+        public static List<FileInfoEntity> PopUpMutiFile(string limit = "", bool isMultiSelect = true)
         {
             using (var dialog = new OpenFileDialog())
             {
@@ -55,7 +55,7 @@ namespace WinformLib
                     // 设置过滤器，只显示 .pdf 文件
                     dialog.Filter = limit;//例如"PDF Files (*.pdf)|*.pdf"
                 }
-                
+
 
                 // 显示文件选择对话框
                 DialogResult result = dialog.ShowDialog();
@@ -151,7 +151,7 @@ namespace WinformLib
         /// <param name="filePath">路径</param>
         /// <param name="content">保存内容</param>
         /// <returns></returns>
-        public static bool SaveFile(string filePath,string content)
+        public static bool SaveFile(string filePath, string content)
         {
             try
             {
@@ -182,7 +182,7 @@ namespace WinformLib
         /// 将文件的完整路径拆分为文件夹路径、文件全称（文件名+扩展名）、文件名、扩展名
         /// </summary>
         /// <returns></returns>
-        public static  (string DirectoryName, string FullFileName, string FileName, string FileExtension) SplitFileName(string filepath)
+        public static (string DirectoryName, string FullFileName, string FileName, string FileExtension) SplitFileName(string filepath)
         {
             try
             {
@@ -205,6 +205,53 @@ namespace WinformLib
             {
                 throw new Exception(ex.Message);
             }
+        }
+
+
+        /// <summary>
+        /// 【读文件】读取当前程序目录下的文件
+        /// </summary>
+        /// <param name="relativePath">相对路径，例如demo.txt、Doc\demo.txt，不要以\开头</param>
+        /// <returns>返回文件文本，若文件不存在返回空字符串</returns>
+        public static string ReadCurrentDirFile(string relativePath)
+        {
+            var baseDir = AppDomain.CurrentDomain.BaseDirectory;
+            // 清理开头斜杠，规避Path.Combine抛弃基路径的bug
+            relativePath = relativePath.TrimStart('\\', '/');
+            var fullPath = Path.Combine(baseDir, relativePath);
+
+            if (!File.Exists(fullPath))
+                return string.Empty;
+            return File.ReadAllText(fullPath, System.Text.Encoding.UTF8);
+        }
+
+        /// <summary>
+        /// 【写文件】写入当前程序目录下某个文件，自动创建文件夹
+        /// </summary>
+        /// <param name="relativePath">相对路径，例如demo.txt、Doc\demo.txt，不要以\开头</param>
+        /// <param name="content">文件内容</param>
+        /// <returns>true成功</returns>
+        public static bool WriteCurrentDirFile(string relativePath, string content)
+        {
+            var baseDir = AppDomain.CurrentDomain.BaseDirectory;
+            relativePath = relativePath.TrimStart('\\', '/');
+            var fullPath = Path.Combine(baseDir, relativePath);
+            var dir = Path.GetDirectoryName(fullPath);
+            if (!Directory.Exists(dir))
+            {
+                Directory.CreateDirectory(dir);
+            }
+            File.WriteAllText(fullPath, content, System.Text.Encoding.UTF8);
+            return true;
+        }
+
+        /// <summary>
+        /// 【获取路径】获取当前目录路径
+        /// </summary>
+        /// <returns></returns>
+        public static string GetCurrentDir()
+        {
+            return AppDomain.CurrentDomain.BaseDirectory;
         }
     }
 

@@ -37,17 +37,14 @@ namespace WinFormsApp1
         {
             button1.ClickAutoEnable(() =>
             {
-                Thread.Sleep(3000);
+                var txt = FileExtentions.WriteCurrentDirFile("demo.txt",textBox2.Text);
             });
         }
 
         private void button2_Click(object sender, EventArgs e)
         {
-            //var keys = textBox2.Text;
-            //var values = textBox3.Text;
-            //var value = DictPersistentDataExtensions.Get(keys);
-            //label1.Text = value?.ToString();
-            var value = DictPersistentDataExtensions.Get<ABCDEMO>("keys");
+            var txt = FileExtentions.ReadCurrentDirFile("demo.txt");
+            this.PopUpTips(txt);
         }
     }
 

@@ -60,6 +60,9 @@ If you have any questions or suggestions, please contact: sueshonley@qq.com
 - **OpenFile**: 打开文件（支持相对、绝对路径）
 - **SaveFile**: 保存文件（支持相对、绝对路径）
 - **SplitFileName**: 劈分文件名
+- **ReadCurrentDirFile**: 读取当前目录的某文件
+- **WriteCurrentDirFile**: 写入当前目录的某文件
+- **GetCurrentDir**: 获取当前目录
 
 ### FormExtentions
 - **SetCommon**: 常见窗体设置
