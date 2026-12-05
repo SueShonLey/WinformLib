@@ -169,6 +169,7 @@ namespace WinformLib
                         Anchor = AnchorStyles.Left,
                         Width = width,
                         Enabled = input.Enable,
+                        Maximum = int.MaxValue,
                     };
                     if (!string.IsNullOrEmpty(input.DefaultValue))
                     {

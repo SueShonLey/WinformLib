@@ -190,6 +190,7 @@ namespace WinformLib
                             Width = defualtControlWidth,
                             Height = controlHeight,
                             Enabled = input.Enable,
+                            Maximum = int.MaxValue,
                         };
                         inputForm.Controls.Add(number);
                         NumberBoxes[input.Label] = number;
