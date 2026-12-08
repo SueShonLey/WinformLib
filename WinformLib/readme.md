@@ -97,6 +97,7 @@ If you have any questions or suggestions, please contact: sueshonley@qq.com
 - **SetCommon**: 设置进度条
 
 ### RichTextBoxExtentions
+- **SetCommon**: 格式统一设定
 - **SetCommonWithColors**: 富文本框颜色设定
 
 ### StatusStripExtensions

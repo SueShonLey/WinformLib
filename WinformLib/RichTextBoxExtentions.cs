@@ -4,6 +4,7 @@ using System.Drawing;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows.Forms;
 
 namespace WinformLib
 {
@@ -67,6 +68,15 @@ namespace WinformLib
                 // 更新查找起始位置
                 startIndex = foundIndex + searchText.Length;
             }
+        }
+
+        /// <summary>
+        /// 统一设置文字格式，避免后续输入格式不统一
+        /// </summary>
+        /// <param name="richTextBox"></param>
+        public static void SetCommon(this RichTextBox richTextBox)
+        {
+            richTextBox.LanguageOption = RichTextBoxLanguageOptions.UIFonts;
         }
     }
 }
