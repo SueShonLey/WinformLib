@@ -39,9 +39,19 @@ namespace WinformLib
             public bool IsinheritBackPics { get; set; } = true;
 
             /// <summary>
-            /// 自定义窗体的回调事件
+            /// 展示窗体前执行（窗体回调）
             /// </summary>
             public Action<Form> funsForm { get; set; } = null;
+
+            /// <summary>
+            /// 控件默认宽度
+            /// </summary>
+            public int DefualtControlWidth { get; set; } = 250;
+
+            /// <summary>
+            /// 点击确定按钮后执行，若返回true则正常关闭弹窗，否则不关闭（窗体回调，常用于参数校验）
+            /// </summary>
+            public Func<Dictionary<string, string>, bool> funsBeforeClose { get; set; } = (a) => true;   
 
         }
 
@@ -132,7 +142,7 @@ namespace WinformLib
             int defualtHeight = 30;
             int currentY = 15;
             int FormPadding = 15;//窗体内边距
-            int defualtControlWidth = 250;//默认控件宽度（textbox,combobox）
+            int defualtControlWidth = inputDto.DefualtControlWidth;//默认控件宽度（textbox,combobox）
             int horizontalSpacing = 10; // 单选框/复选框横向间距（解决文本重叠）
             //int btnTopMargin = 10; // 按钮与上方控件的间距（解决高度不足）
 
@@ -175,6 +185,7 @@ namespace WinformLib
                             Enabled = input.Enable,
                             Multiline= true,
                             PlaceholderText = input.PlaceholderText,
+                            WordWrap = input.Height > 0,
                         };
                         inputForm.Controls.Add(textBox);
                         textBoxes[input.Label] = textBox;
@@ -359,7 +370,11 @@ namespace WinformLib
                     string selectedRadioButtonValue = group.Value.FirstOrDefault(rb => rb.Checked)?.Text ?? string.Empty;
                     tcs[group.Key] = selectedRadioButtonValue;
                 }
-
+                //点击确定后，回调一下决定是否关闭，true则关闭（常用于参数校验）
+                if (inputDto.funsBeforeClose != null && !inputDto.funsBeforeClose(tcs))
+                {
+                    return;
+                }
                 inputForm.Close();
             };
 
