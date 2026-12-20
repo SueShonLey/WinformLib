@@ -51,6 +51,7 @@ If you have any questions or suggestions, please contact: sueshonley@qq.com
 - **MergeRows**: 传入行的索引，自动进行传入行合并（水平合并）,默认会调用MergeHeader
 - **GetCommonByCheckbox**: 传入字段，获取相应列选中的实体列表
 - **SetAllCheckbox**: 传入字段，选中或者取消选中相应列
+- **InitRightItems**: 右键菜单
 
 ### FileExtentions
 - **PopUpFolder**: 文件夹选择

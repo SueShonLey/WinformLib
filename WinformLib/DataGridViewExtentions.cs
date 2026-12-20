@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
@@ -820,6 +821,96 @@ namespace WinformLib
             return index;
         }
         #endregion
+
+        #region 右键菜单处理
+        /// <summary>
+        /// 【字典】存储表格控件选中的单元行
+        /// </summary>
+        private static ConcurrentDictionary<DataGridView, DataGridViewRow> selectRowDict = new ConcurrentDictionary<DataGridView, DataGridViewRow>();
+
+        /// <summary>
+        /// 初始化表格右键选项列表
+        /// （调用一次即可）
+        /// </summary>
+        /// <typeparam name="T">行绑定的实体类型</typeparam>
+        /// <param name="dataGridView">表格（扩展方法）</param>
+        /// <param name="menuItems">菜单集合（全集）</param>
+        /// <param name="rightClickFuns">右键菜单项点击回调(业务逻辑)，参数：实体、菜单文本</param>
+        /// <param name="getVisibleMenu">可选，根据实体动态返回本行需要展示的菜单；返回列表必须是 menuItems 的子集，否则抛出异常。不传则全部菜单可见</param>
+        public static void InitRightItems<T>(
+                this DataGridView dataGridView,
+                List<string> menuItems,        // 全部会出现的菜单
+                Action<T, string> rightClickFuns,
+               Func<T, List<string>> getVisibleMenu = null    // 根据实体返回本行要显示的
+                )
+        {
+            var dgv = dataGridView;
+            var cms = new ContextMenuStrip();
+            // 字典：文本 -> 菜单项，方便后面快速查找
+            var menuDic = new Dictionary<string, ToolStripMenuItem>();
+
+            // 一次性预建全部菜单，只绑定一次 Click
+            foreach (var text in menuItems)
+            {
+                var item = new ToolStripMenuItem(text)
+                {
+                    Tag = text,
+                };
+                item.Click += (s, e) =>
+                {
+                    if (selectRowDict.TryGetValue(dgv, out var row) && row.Tag is T entity)
+                    {
+                        var clickText = (s as ToolStripMenuItem)?.Tag?.ToString();
+                        rightClickFuns(entity, clickText);
+                    }
+                };
+                menuDic.Add(text, item);
+                cms.Items.Add(item);
+            }
+
+            dgv.ContextMenuStrip = cms;
+
+            cms.Opening += (s, e) =>
+            {
+                var pt = dgv.PointToClient(Cursor.Position);
+                var hit = dgv.HitTest(pt.X, pt.Y);
+
+                if (hit.RowIndex < 0)
+                {
+                    e.Cancel = true;
+                    selectRowDict[dgv] = null;
+                    return;
+                }
+
+                var row = dgv.Rows[hit.RowIndex];
+                selectRowDict[dgv] = row;
+
+                if (row.Tag is not T entity)
+                {
+                    e.Cancel = true;
+                    return;
+                }
+
+                // 获取本行应该展示的菜单
+                if (getVisibleMenu != null)
+                {
+                    var showList = getVisibleMenu(entity);
+                    //检查入参是否正确
+                    var sub = showList.Except(menuItems);
+                    if (sub.Any())
+                    {
+                        throw new Exception($"入参错误！getVisibleMenu 返回的菜单必须是 menuItems 的子集，保证所有选项预先绑定 Click 事件！菜单存在未预注册项：{string.Join(",", sub)}，该选项没有绑定点击事件！");
+                    }
+                    // 控制可见性
+                    foreach (var kv in menuDic)
+                    {
+                        kv.Value.Visible = showList.Contains(kv.Key);
+                    }
+                }
+            };
+        }
+        #endregion
+
 
         #region 辅助方法
         /// <summary>
