@@ -104,30 +104,17 @@ namespace WinformLib
         /// 【异步版】带UI回调的后台作业（耗时逻辑执行完后，执行UI更新操作，推荐优先使用）
         /// </summary>
         /// <param name="form">当前窗体</param>
-        /// <param name="funs">后台纯耗时逻辑（禁止包含任何UI操作）</param>
-        /// <param name="UIfuns">耗时逻辑完成后，需要执行的UI更新操作</param>
-        public static async Task TaskRunWithUIAsync(this Form form, Action funs, Action UIfuns)
+        /// <param name="workFunc">后台耗时逻辑，禁止包含任何UI操作，支持 async()=>{}</param>
+        /// <param name="UIfuns">耗时逻辑完成后执行的UI更新操作 ()=>{}</param>
+        public static async Task TaskRunWithUIAsync(this Form form, Func<Task> workFunc, Action UIfuns)
         {
-            // 空判断：避免传入null
-            if (funs == null) return;
+            if (workFunc == null) return;
 
-            // 修复核心问题：移除异步空包，Task.Run直接包装同步委托
-            var backgroundTask = Task.Run(() =>
+            await Task.Run(async () =>
             {
-                try
-                {
-                    funs(); // 执行后台耗时逻辑
-                }
-                catch (Exception ex)
-                {
-                    throw;
-                }
-            });
+                await workFunc.Invoke();
+            }).ConfigureAwait(false);
 
-            // 非阻塞等待后台耗时逻辑完成
-            await backgroundTask.ConfigureAwait(false);
-
-            // UI回调单独执行：切回UI线程（因ConfigureAwait(false)，需手动调度）
             if (UIfuns != null)
             {
                 await form.UISafeInvokeAsync(UIfuns);

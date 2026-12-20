@@ -246,26 +246,33 @@ namespace WinformLib
         #region 私有方法
         private static void SetData(ComboBox comboBox, List<string> dataList, bool isSelectFirst, bool isSuggest)
         {
-            // 如果没有启用延迟加载，直接在 UI 线程更新 ComboBox
-            comboBox.Items.Clear();
-            comboBox.Items.AddRange(dataList.ToArray());
+            comboBox.BeginUpdate();
+            try
+            {
+                comboBox.Items.Clear();
+                comboBox.Items.AddRange(dataList.ToArray());
 
-            // 设置自动完成功能（如果启用）
-            if (isSuggest)
-            {
-                comboBox.AutoCompleteMode = AutoCompleteMode.SuggestAppend;
-                comboBox.AutoCompleteSource = AutoCompleteSource.ListItems;
-                comboBox.DropDownStyle = ComboBoxStyle.DropDown;
-            }
-            else
-            {
-                comboBox.DropDownStyle = ComboBoxStyle.DropDownList;
-            }
+                // 设置自动完成功能（如果启用）
+                if (isSuggest)
+                {
+                    comboBox.AutoCompleteMode = AutoCompleteMode.SuggestAppend;
+                    comboBox.AutoCompleteSource = AutoCompleteSource.ListItems;
+                    comboBox.DropDownStyle = ComboBoxStyle.DropDown;
+                }
+                else
+                {
+                    comboBox.DropDownStyle = ComboBoxStyle.DropDownList;
+                }
 
-            // 设置默认选中第一个项（如果启用）
-            if (isSelectFirst && comboBox.Items.Count > 0)
+                // 设置默认选中第一个项（如果启用）
+                if (isSelectFirst && comboBox.Items.Count > 0)
+                {
+                    comboBox.SelectedIndex = 0;
+                }
+            }
+            finally
             {
-                comboBox.SelectedIndex = 0;  // 默认选中第一个项
+                comboBox.EndUpdate();
             }
         }
         #endregion
