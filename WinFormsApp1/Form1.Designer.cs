@@ -38,6 +38,7 @@
             button2 = new Button();
             textBox3 = new TextBox();
             comboBox1 = new ComboBox();
+            tableLayoutPanel1 = new TableLayoutPanel();
             ((System.ComponentModel.ISupportInitialize)numericUpDown1).BeginInit();
             ((System.ComponentModel.ISupportInitialize)dataGridView1).BeginInit();
             SuspendLayout();
@@ -117,6 +118,20 @@
             comboBox1.Size = new Size(275, 23);
             comboBox1.TabIndex = 13;
             // 
+            // tableLayoutPanel1
+            // 
+            tableLayoutPanel1.BackColor = Color.White;
+            tableLayoutPanel1.ColumnCount = 2;
+            tableLayoutPanel1.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+            tableLayoutPanel1.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+            tableLayoutPanel1.Location = new Point(34, 467);
+            tableLayoutPanel1.Name = "tableLayoutPanel1";
+            tableLayoutPanel1.RowCount = 2;
+            tableLayoutPanel1.RowStyles.Add(new RowStyle(SizeType.Percent, 50.8264465F));
+            tableLayoutPanel1.RowStyles.Add(new RowStyle(SizeType.Percent, 49.1735535F));
+            tableLayoutPanel1.Size = new Size(493, 209);
+            tableLayoutPanel1.TabIndex = 14;
+            // 
             // Form1
             // 
             AutoScaleDimensions = new SizeF(8F, 15F);
@@ -125,6 +140,7 @@
             BackgroundImage = Properties.Resources.blue;
             BackgroundImageLayout = ImageLayout.Stretch;
             ClientSize = new Size(1003, 727);
+            Controls.Add(tableLayoutPanel1);
             Controls.Add(comboBox1);
             Controls.Add(textBox3);
             Controls.Add(button2);
@@ -159,5 +175,6 @@
         private Button button2;
         private TextBox textBox3;
         private ComboBox comboBox1;
+        private TableLayoutPanel tableLayoutPanel1;
     }
 }

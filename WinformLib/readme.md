@@ -130,10 +130,17 @@ If you have any questions or suggestions, please contact: sueshonley@qq.com
 ### TableLayoutPanelExtentions
 - **SetCommon**: 设置表格容器
 - **GetCommon**: 获取表格容器
+- **ClearInput**: 清空控件输入
 
 ### CustomizeFormsExtentions
 - **SetCustomizeForms**: 自定义窗体（传入控件及控件的内容）
-
+- **SetCustomizeTextBox**: 自定义窗体单控件输入-文本框
+- **SetCustomizeNumberBox**: 自定义窗体单控件输入-数字框
+- **SetCustomizeDropDownList**: 自定义窗体单控件输入-下拉列表（仅选择）
+- **SetCustomizeDropText**: 自定义窗体单控件输入-可编辑下拉框
+- **SetCustomizeRadioList**: 自定义窗体单控件输入-单选框组
+- **SetCustomizeCheckList**: 自定义窗体单控件输入-多选框组
+ 
 ### ObjExtentions
 - **ToControl**: 尝试将object sender转化为控件
 - **SetDoubleBuffered**: 给任意WinForm控件开启双缓冲

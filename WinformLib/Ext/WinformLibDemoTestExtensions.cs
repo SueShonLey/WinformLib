@@ -3,6 +3,10 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Text;
+using System.Text.Encodings.Web;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using System.Text.Unicode;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
@@ -44,6 +48,101 @@ namespace WinformLib.Ext
                     (x=>x.Age,"年龄",100),
                 }
             });
+        }
+
+        /// <summary>
+        /// 自定义弹窗
+        /// </summary>
+        public static void GetCusForm(Form form)
+        {
+            var foods = new List<string> { "苹果", "香蕉", "橙子", "葡萄", "草莓", "芒果", "猕猴桃", "火龙果", "柚子", "荔枝", "龙眼", "菠萝" };
+            var dict = form.SetCustomizeForms(new CustomizeFormsExtentions.CustomizeFormInput
+            {
+                inputs = new List<CustomizeFormsExtentions.CustomizeValueInput>
+                {
+                    new CustomizeFormsExtentions.CustomizeValueInput
+                    {
+                        Label ="111"
+                    },
+                    new CustomizeFormsExtentions.CustomizeValueInput
+                    {
+                        Label ="222",
+                        FormControlType = CustomizeFormsExtentions.FormControlType.NumberBox,
+                        Value = new List<string>{"3","9"},
+                        DefaultValue = "5"
+                    },
+                    new CustomizeFormsExtentions.CustomizeValueInput
+                    {
+                        Label ="333",
+                        FormControlType = CustomizeFormsExtentions.FormControlType.CheckBox,
+                        Value = foods,
+                       Height = 100
+                    },
+                    new CustomizeFormsExtentions.CustomizeValueInput
+                    {
+                        Label ="444",
+                       FormControlType = CustomizeFormsExtentions.FormControlType.RadioButton,
+                        Value = foods,
+                    },
+                    new CustomizeFormsExtentions.CustomizeValueInput
+                    {
+                        Label ="555"
+                    },
+                    new CustomizeFormsExtentions.CustomizeValueInput
+                    {
+                        Label ="666"
+                    },
+                },
+                DefualtControlWidth = 300,
+            });
+            form.PopUpTips(JsonSerializer.Serialize(dict, new JsonSerializerOptions
+            {
+                // 全部 Unicode 不转义
+                Encoder = JavaScriptEncoder.Create(UnicodeRanges.All)
+            }));
+        }
+
+
+        /// <summary>
+        /// 自定义弹窗
+        /// </summary>
+        public static void GetTabLayOut(TableLayoutPanel panel)
+        {
+            var foods = new List<string> { "苹果", "香蕉", "橙子", "葡萄", "草莓", "芒果", "猕猴桃", "火龙果", "柚子", "荔枝", "龙眼", "菠萝" };
+            panel.SetCommon(new List<CustomizeFormsExtentions.CustomizeValueInput>
+                {
+                    new CustomizeFormsExtentions.CustomizeValueInput
+                    {
+                        Label ="111",
+                       //Height = 100
+                    },
+                    new CustomizeFormsExtentions.CustomizeValueInput
+                    {
+                        Label ="222"
+                    },
+                    new CustomizeFormsExtentions.CustomizeValueInput
+                    {
+                        Label ="333",
+                        FormControlType = CustomizeFormsExtentions.FormControlType.DropDown,
+                        Value = foods,
+                       //Height = 100
+                    },
+                    new CustomizeFormsExtentions.CustomizeValueInput
+                    {
+                        Label ="444",
+                        FormControlType = CustomizeFormsExtentions.FormControlType.DropText,
+                        Value = foods,
+                      // Height = 100
+                    },
+                    new CustomizeFormsExtentions.CustomizeValueInput
+                    {
+                        Label ="555"
+                    },
+                    new CustomizeFormsExtentions.CustomizeValueInput
+                    {
+                        Label ="666"
+                    }
+            },LeftPercent:10);
         }
     }
 

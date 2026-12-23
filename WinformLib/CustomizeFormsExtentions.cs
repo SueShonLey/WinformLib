@@ -4,12 +4,14 @@ using System.Diagnostics;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows.Forms;
 using WinformLib;
 
 namespace WinformLib
 {
     public static class CustomizeFormsExtentions
     {
+        private const int defaultWidth = 250;
         #region
         /// <summary>
         /// 自定义窗体UI及控件选项
@@ -44,9 +46,9 @@ namespace WinformLib
             public Action<Form> funsForm { get; set; } = null;
 
             /// <summary>
-            /// 控件默认宽度
+            /// 控件默认宽度（改变该变量再改变checkbox/radiobox的宽度可实现多行效果）
             /// </summary>
-            public int DefualtControlWidth { get; set; } = 250;
+            public int DefualtControlWidth { get; set; } = defaultWidth;
 
             /// <summary>
             /// 点击确定按钮后执行，若返回true则正常关闭弹窗，否则不关闭（窗体回调，常用于参数校验）
@@ -74,7 +76,7 @@ namespace WinformLib
             /// </summary>
             public string Label { get; set; } = string.Empty;
             /// <summary>
-            /// 单选和多选控件的值
+            /// 单选和多选控件的选择值 / 数字输入框的最小值和最大值
             /// </summary>
             public List<string> Value { get; set; } = new List<string>();
             /// <summary>
@@ -86,10 +88,12 @@ namespace WinformLib
             /// 是否启用
             /// </summary>
             public bool Enable { get; set; } = true;
+
             /// <summary>
-            /// 文本控件高度
+            /// 控件高度(checkbox/radiobox为整体高度，改变控件默认宽度后改变该变量可实现多行效果)
             /// </summary>
             public int Height { get; set; } = -1;
+
             /// <summary>
             /// 文本控件输入提示语
             /// </summary>
@@ -105,7 +109,8 @@ namespace WinformLib
             DropDown = 2,     // 下拉框
             RadioButton = 3,  // 单选框
             CheckBox = 4 ,     // 复选框
-            NumberBox = 5     // 数字框
+            NumberBox = 5,     // 数字框
+            DropText=6 //下拉框（允许自定义输入）
         }
 
         /// <summary>
@@ -203,6 +208,16 @@ namespace WinformLib
                             Enabled = input.Enable,
                             Maximum = int.MaxValue,
                         };
+                        var firstValue = input.Value?.ElementAtOrDefault(0);
+                        var secondValue = input.Value?.ElementAtOrDefault(1);
+                        if (decimal.TryParse(firstValue,out var firstNumber))
+                        {
+                            number.Minimum = firstNumber;
+                        }
+                        if (decimal.TryParse(secondValue, out var secondNumber))
+                        {
+                            number.Maximum = secondNumber;
+                        }
                         inputForm.Controls.Add(number);
                         NumberBoxes[input.Label] = number;
                         if (!string.IsNullOrEmpty(input.DefaultValue))
@@ -210,14 +225,14 @@ namespace WinformLib
                             number.Value = decimal.TryParse(input.DefaultValue,out var outDecimal) ? outDecimal : 0;
                         }
                         break;
-
                     case FormControlType.DropDown:
+                    case FormControlType.DropText:
                         ComboBox comboBox = new ComboBox
                         {
                             Location = new System.Drawing.Point(FormPadding + LabelAndValuePadding, currentY),
                             Width = defualtControlWidth,
                             Height = controlHeight,
-                            DropDownStyle = ComboBoxStyle.DropDownList,
+                            DropDownStyle = input.FormControlType == FormControlType.DropText ? ComboBoxStyle.DropDown : ComboBoxStyle.DropDownList,
                             Enabled = input.Enable,
                         };
                         comboBox.Items.AddRange(input.Value.ToArray());
@@ -239,26 +254,31 @@ namespace WinformLib
                     case FormControlType.RadioButton:
                         #region 修复核心：为每组单选框创建独立Panel容器
                         int radioButtonX = 0;
-                        // 创建Panel，承载当前组所有单选框，解决全局互斥问题
-                        Panel radioPanel = new Panel
+                        // 创建FlowLayoutPanel，承载当前组所有单选框，解决全局互斥问题
+                        FlowLayoutPanel radioPanel = new FlowLayoutPanel
                         {
                             Location = new System.Drawing.Point(FormPadding + LabelAndValuePadding, currentY),
                             Height = controlHeight,
-                            Width = 0 ,// 宽度动态计算
+                            Width = defualtControlWidth,
+                            WrapContents = true,
+                            AutoSize = false,
+                            BackColor = Color.Transparent
                         };
                         radioButtonGroups[input.Label] = new List<RadioButton>();
-                        foreach (var value in input.Value)
+                        foreach (var value in input?.Value)
                         {
                             RadioButton radioButton = new RadioButton
                             {
                                 Text = value,
-                               Location = new System.Drawing.Point(radioButtonX, 0), // Panel内X轴从0开始
+                                Location = new System.Drawing.Point(radioButtonX, 0), // Panel内X轴从0开始
                                 AutoSize = true,
                                 Height = controlHeight,
                                 Enabled = input.Enable,
                             };
                             radioButtonGroups[input.Label].Add(radioButton);
-                            if (!string.IsNullOrEmpty(input.DefaultValue) && value == input.DefaultValue)
+                            bool flag1 = !string.IsNullOrEmpty(input.DefaultValue) && value == input.DefaultValue;//有默认值且匹配上默认值
+                            bool flag2 = string.IsNullOrEmpty(input.DefaultValue) && value.Equals(input?.Value?.FirstOrDefault());//没有默认值且这个选项是第一个
+                            if (flag1 || flag2)
                             {
                                 radioButton.Checked = true;
                             }
@@ -266,8 +286,11 @@ namespace WinformLib
                             // 累加Panel内控件位置，加间距
                             radioButtonX += radioButton.Width + horizontalSpacing;
                         }
-                        // 设置Panel的实际宽度，刚好包裹所有单选框
-                        radioPanel.Width = radioButtonX + horizontalSpacing;
+                        if (defualtControlWidth == defaultWidth)
+                        {
+                            // 设置FlowLayoutPanel的实际宽度，刚好包裹所有单选框
+                            radioPanel.Width = radioButtonX + horizontalSpacing;
+                        }
                         inputForm.Controls.Add(radioPanel);
                         // 更新最大控件宽度，适配窗体
                         maxControlWidth = Math.Max(maxControlWidth, radioPanel.Width);
@@ -278,12 +301,15 @@ namespace WinformLib
                         #region 优化：为每组复选框创建独立Panel容器，解决横向溢出
                         int checkButtonX = 0;
                         var defaultValues = !string.IsNullOrEmpty(input.DefaultValue) ? input.DefaultValue.Split(',').ToList() : new List<string>();
-                        // 创建Panel，承载当前组所有复选框
-                        Panel checkPanel = new Panel
+                        // 创建FlowLayoutPanel，承载当前组所有复选框
+                        FlowLayoutPanel checkPanel = new FlowLayoutPanel
                         {
                             Location = new System.Drawing.Point(FormPadding + LabelAndValuePadding, currentY),
                             Height = controlHeight,
-                            Width = 0
+                            Width = defualtControlWidth,
+                            WrapContents = true,
+                            AutoSize = false,
+                            BackColor = Color.Transparent
                         };
                         checkBoxGroups[input.Label] = new List<CheckBox>();
                         foreach (var value in input.Value)
@@ -305,8 +331,11 @@ namespace WinformLib
                             // 累加Panel内控件位置，加间距
                             checkButtonX += checkBox.Width + horizontalSpacing;
                         }
-                        // 设置Panel的实际宽度，刚好包裹所有复选框
-                        checkPanel.Width = checkButtonX + horizontalSpacing;
+                        if (defualtControlWidth == defaultWidth)
+                        {
+                            // 如果是默认设置，也需要设置FlowLayoutPanel的实际宽度，刚好包裹所有复选框
+                            checkPanel.Width = checkButtonX + horizontalSpacing;
+                        }
                         inputForm.Controls.Add(checkPanel);
                         // 更新最大控件宽度，适配窗体
                         maxControlWidth = Math.Max(maxControlWidth, checkPanel.Width);
@@ -354,7 +383,7 @@ namespace WinformLib
                 // 获取下拉框的值
                 foreach (var comboBox in comboBoxes)
                 {
-                    tcs[comboBox.Key] = comboBox.Value.SelectedItem?.ToString() ?? string.Empty;
+                    tcs[comboBox.Key] = comboBox.Value.Text?.ToString() ?? string.Empty;
                 }
 
                 // 获取复选框的值
@@ -426,6 +455,83 @@ namespace WinformLib
             return tcs;
         }
 
+        #region 自定义快速窗体（非扩展方法）
+        private static string SetCustomizeByOneInput(Form form, FormControlType enumType,string label,string defaultValue,List<string> values = null)
+        {
+            var dict = form.SetCustomizeForms(new CustomizeFormInput
+            {
+                FormTitle = "请输入",
+                inputs = new List<CustomizeValueInput>
+                {
+                    new CustomizeValueInput
+                    {
+                        Label = label,
+                        DefaultValue = defaultValue,
+                        Value = values?.DefaultIfEmpty()?.ToList(),
+                        FormControlType = enumType
+                    }
+                }
+            });
+            return dict.FirstOrDefault().Value;
+            //if (dict.Count != 0)
+            //{
+            //    return dict.FirstOrDefault().Value;
+            //}
+        }
+
+        /// <summary>
+        /// 自定义窗体单输入框-文本框
+        /// </summary>
+        public static string SetCustomizeTextBox(Form form,string label,string defaultValue=null)
+        {
+            return SetCustomizeByOneInput(form, FormControlType.InputBox, label, defaultValue);
+        }
+
+        /// <summary>
+        /// 自定义窗体单输入框-数字框
+        /// </summary>
+        public static int SetCustomizeNumberBox(Form form,string label, List<string> values = null, string defaultValue = null)
+        {
+            var value = SetCustomizeByOneInput(form, FormControlType.NumberBox, label, defaultValue, values: values);
+            return int.TryParse(value,out var intvalue) ? intvalue : default(int);
+        }
+
+        /// <summary>
+        /// 自定义窗体单输入框-下拉框
+        /// </summary>
+        public static string SetCustomizeDropDownList(Form form,string label, List<string> values , string defaultValue = null)
+        {
+            return SetCustomizeByOneInput(form, FormControlType.DropDown, label, defaultValue, values: values);
+        }
+
+        /// <summary>
+        /// 自定义窗体单输入框-下拉文本框
+        /// </summary>
+        public static string SetCustomizeDropText(Form form, string label, List<string> values, string defaultValue = null)
+        {
+            return SetCustomizeByOneInput(form, FormControlType.DropText, label, defaultValue, values: values);
+        }
+
+        /// <summary>
+        /// 自定义窗体单输入框-单选框
+        /// </summary>
+        public static string SetCustomizeRadioList(Form form, string label, List<string> values, string defaultValue = null)
+        {
+            return SetCustomizeByOneInput(form, FormControlType.RadioButton, label, defaultValue, values: values);
+        }
+
+        /// <summary>
+        /// 自定义窗体单输入框-多选框
+        /// </summary>
+        public static string SetCustomizeCheckList(Form form, string label, List<string> values, string defaultValue = null)
+        {
+            return SetCustomizeByOneInput(form, FormControlType.CheckBox, label, defaultValue, values: values);
+        }
+
+
+        #endregion
+
+        #region 私有方法
         /// <summary>
         /// 递归设置指定类型控件宽度，跳过AutoSize控件、Panel容器、按钮
         /// </summary>
@@ -461,6 +567,7 @@ namespace WinformLib
             g.Dispose();
             return Convert.ToInt32(size.Width);
         }
+        #endregion
 
         #endregion
     }

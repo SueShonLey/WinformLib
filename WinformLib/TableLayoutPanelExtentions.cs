@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows.Forms;
 using static WinformLib.CustomizeFormsExtentions;
 
 namespace WinformLib
@@ -61,27 +62,39 @@ namespace WinformLib
 
                 // 3. 设置行数和行高（原有逻辑不变，仅优化行高计算：避免浮点数精度问题）
                 tableLayoutPanel.RowCount = Inputs.Count;
-                float rowPercent = Inputs.Count > 0 ? 100F / Inputs.Count : 0; // 空值保护
                 for (int i = 0; i < Inputs.Count; i++)
                 {
-                    tableLayoutPanel.RowStyles.Add(new RowStyle(SizeType.Percent, rowPercent));//平均设置行高
+                    var item = Inputs[i];
+                    float rowHeight = item.Height;
 
-                    // 4. 创建Label控件（原有逻辑不变）
+                    if (rowHeight > 0)
+                    {
+                        // 指定高度
+                        tableLayoutPanel.RowStyles.Add(new RowStyle(SizeType.Absolute, rowHeight));
+                    }
+                    else
+                    {
+                        // 默认自动适配
+                        tableLayoutPanel.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+                    }
+
                     Label label = new Label
                     {
-                        Text = Inputs[i].Label,
+                        Text = item.Label,
                         Dock = DockStyle.Fill,
                         TextAlign = ContentAlignment.MiddleCenter
                     };
                     tableLayoutPanel.Controls.Add(label, 0, i);
 
-                    // 5. 根据控件类型创建对应控件（原有逻辑不变）
-                    Control control = CreateControlByType(Inputs[i], Convert.ToInt32(tableLayoutPanel.GetColumnWidths()[1]));
+                    Control control = CreateControlByType(item, Convert.ToInt32(tableLayoutPanel.GetColumnWidths()[1]));
                     tableLayoutPanel.Controls.Add(control, 1, i);
                 }
 
+
                 // 可选：TableLayoutPanel整体样式（原有逻辑不变）
                 tableLayoutPanel.CellBorderStyle = CellStyle;
+                tableLayoutPanel.AutoScroll = true;
+
             }
             finally
             {
@@ -134,6 +147,38 @@ namespace WinformLib
             return result;
         }
 
+        /// <summary>
+        /// 清空控件输入
+        /// </summary>
+        public static void ClearInput(this TableLayoutPanel tableLayoutPanel)
+        {
+            if (tableLayoutPanel.RowCount == 0 || tableLayoutPanel.ColumnCount < 2)
+            {
+                return ;
+            }
+
+            // 遍历每一行，读取Label和对应控件值
+            for (int i = 0; i < tableLayoutPanel.RowCount; i++)
+            {
+                // 获取Label文本（第0列）
+                Label label = tableLayoutPanel.GetControlFromPosition(0, i) as Label;
+                if (label == null || string.IsNullOrEmpty(label.Text))
+                {
+                    continue;
+                }
+
+                // 获取控件（第1列）
+                Control control = tableLayoutPanel.GetControlFromPosition(1, i);
+                if (control == null)
+                {
+                    continue;
+                }
+
+                // 根据控件类型读取值
+                ClearControlValue(control);
+            }
+        }
+
         #region 私有辅助方法
         /// <summary>
         /// 根据FormControlType创建对应控件，并设置默认值
@@ -157,7 +202,13 @@ namespace WinformLib
                         TabStop =false,//不自动获取焦点
                         Text = defaultValues.FirstOrDefault() ?? string.Empty,
                         Enabled = input.Enable,
+                        WordWrap = true,
+                        Multiline = true
                     };
+                    if(input.Height > 0)
+                    {
+                        textBox.Height = input.Height;
+                    }
                     control = textBox;
                     break;                
                 
@@ -179,20 +230,25 @@ namespace WinformLib
                     break;
 
                 case FormControlType.DropDown:
+                case FormControlType.DropText:
                     // 下拉框
                     ComboBox comboBox = new ComboBox
                     {
                         Dock = DockStyle.Fill,
                         Anchor = AnchorStyles.Left,
                         Width = width,
-                        DropDownStyle = ComboBoxStyle.DropDownList, // 仅选择，不可输入
+                        DropDownStyle = input.FormControlType == FormControlType.DropText ? ComboBoxStyle.DropDown : ComboBoxStyle.DropDownList, 
                         Enabled = input.Enable,
                     };
                     comboBox.Items.AddRange(input.Value.ToArray());
                     // 设置默认值
-                    if (defaultValues.Any() && comboBox.Items.Contains(defaultValues.First()))
+                    if (defaultValues.Any() && comboBox.Items.Contains(defaultValues.FirstOrDefault()))
                     {
-                        comboBox.SelectedItem = defaultValues.First();
+                        comboBox.SelectedItem = defaultValues.FirstOrDefault();
+                    }
+                    else
+                    {
+                        comboBox.SelectedIndex = 0;
                     }
                     control = comboBox;
                     break;
@@ -201,12 +257,14 @@ namespace WinformLib
                     // 单选框组（FlowLayoutPanel包裹，水平排列）
                     FlowLayoutPanel radioPanel = new FlowLayoutPanel
                     {
-                        Dock = DockStyle.Fill,
+                        //Dock = DockStyle.Fill,
                         Anchor = AnchorStyles.Left,
                         Width = width,
                         FlowDirection = FlowDirection.LeftToRight,
                         WrapContents = true,
                         AutoSize = true,
+                        Height = input.Height,
+                        MaximumSize = new Size(width, 0)
                     };
                     // 创建单选框（同一组互斥）
                     string radioGroupName = $"radio_{input.Label.Replace(" ", "_")}";
@@ -217,6 +275,7 @@ namespace WinformLib
                             Text = option,
                             Name = radioGroupName,
                             Enabled = input.Enable,
+                            AutoSize = true,
                         };
                         // 设置默认选中
                         if (defaultValues.Contains(option))
@@ -232,12 +291,14 @@ namespace WinformLib
                     // 复选框组（FlowLayoutPanel包裹，水平排列）
                     FlowLayoutPanel checkPanel = new FlowLayoutPanel
                     {
-                        Dock = DockStyle.Fill,
+                        //Dock = DockStyle.Fill,
                         Anchor = AnchorStyles.Left,
                         Width = width,
                         FlowDirection = FlowDirection.LeftToRight,
                         WrapContents = true,
                         AutoSize = true,
+                        Height = input.Height,
+                        MaximumSize = new Size(width, 0)
                     };
                     foreach (string option in input.Value)
                     {
@@ -245,6 +306,7 @@ namespace WinformLib
                         {
                             Text = option,
                             Enabled = input.Enable,
+                            AutoSize = true,
                         };
                         // 设置默认选中
                         if (defaultValues.Contains(option))
@@ -275,7 +337,7 @@ namespace WinformLib
                     return numericUp.Value.ToString();
                 // 下拉框
                 case ComboBox comboBox:
-                    return comboBox.SelectedItem?.ToString() ?? string.Empty;
+                    return comboBox.Text?.ToString() ?? string.Empty;
 
                 // 单选框组（FlowLayoutPanel）
                 case FlowLayoutPanel radioPanel when radioPanel.Controls.OfType<RadioButton>().Any():
@@ -292,6 +354,45 @@ namespace WinformLib
             }
         }
 
+        private static void ClearControlValue(Control control)
+        {
+            switch (control)
+            {
+                case TextBox textBox:
+                    textBox.Clear();
+                    break;
+
+                case NumericUpDown numericUp:
+                    numericUp.Value = numericUp.Minimum;
+                    break;
+
+                case ComboBox comboBox:
+                    if (comboBox.Items.Count > 0)
+                        comboBox.SelectedIndex = 0;
+                    else
+                    {
+                        comboBox.SelectedIndex = -1;
+                        comboBox.Text = string.Empty;
+                    }
+                    break;
+
+                case FlowLayoutPanel radioPanel when radioPanel.Controls.OfType<RadioButton>().Any():
+                    var radios = radioPanel.Controls.OfType<RadioButton>().ToList();
+                    // 全部取消，再选中第一个
+                    foreach (var rb in radios)
+                        rb.Checked = false;
+                    radios[0].Checked = true;
+                    break;
+
+                case FlowLayoutPanel checkPanel when checkPanel.Controls.OfType<CheckBox>().Any():
+                    foreach (var cb in checkPanel.Controls.OfType<CheckBox>())
+                        cb.Checked = false;
+                    break;
+
+                default:
+                    break;
+            }
+        }
         #endregion
     }
 }
