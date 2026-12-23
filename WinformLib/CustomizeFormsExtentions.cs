@@ -76,7 +76,7 @@ namespace WinformLib
             /// </summary>
             public string Label { get; set; } = string.Empty;
             /// <summary>
-            /// 单选和多选控件的选择值 / 数字输入框的最小值和最大值
+            /// 单选、多选、下拉控件的选择值(必填) / 数字输入框的最小值和最大值（选填）
             /// </summary>
             public List<string> Value { get; set; } = new List<string>();
             /// <summary>
@@ -235,9 +235,9 @@ namespace WinformLib
                             DropDownStyle = input.FormControlType == FormControlType.DropText ? ComboBoxStyle.DropDown : ComboBoxStyle.DropDownList,
                             Enabled = input.Enable,
                         };
-                        comboBox.Items.AddRange(input.Value.ToArray());
+                        comboBox.Items.AddRange(input?.Value?.ToArray());
                         inputForm.Controls.Add(comboBox);
-                        comboBoxes[input.Label] = comboBox;
+                        comboBoxes[input?.Label] = comboBox;
                         if (!string.IsNullOrEmpty(input.DefaultValue))
                         {
                             comboBox.SetCommonItems(input.DefaultValue);
@@ -312,7 +312,7 @@ namespace WinformLib
                             BackColor = Color.Transparent
                         };
                         checkBoxGroups[input.Label] = new List<CheckBox>();
-                        foreach (var value in input.Value)
+                        foreach (var value in input?.Value)
                         {
                             CheckBox checkBox = new CheckBox
                             {

@@ -68,7 +68,7 @@ namespace WinformLib.Ext
                     {
                         Label ="222",
                         FormControlType = CustomizeFormsExtentions.FormControlType.NumberBox,
-                        Value = new List<string>{"3","9"},
+                        //Value = new List<string>{"3","9"},
                         DefaultValue = "5"
                     },
                     new CustomizeFormsExtentions.CustomizeValueInput
